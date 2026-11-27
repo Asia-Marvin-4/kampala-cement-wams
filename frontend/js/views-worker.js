@@ -68,3 +68,22 @@ App.views['worker.dashboard'] = async (box) => {
     slip: async (d) => App.download(`/payslips/${d.id}/download`, `payslip-${d.id}.pdf`),
   });
 };
+function getLocation() {
+  return new Promise((resolve) => {
+    if (!navigator.geolocation) {
+      return resolve({ ok: false, error: 'Geolocation is not supported by this browser.' });
+    }
+    navigator.geolocation.getCurrentPosition(
+      (p) => resolve({ ok: true, lat: p.coords.latitude, lng: p.coords.longitude }),
+      (err) => {
+        const msg = err && err.code === 1
+          ? 'Location permission was denied. Please allow location access in your browser.'
+          : err && err.code === 3
+            ? 'Location request timed out. Please check your location settings and try again.'
+            : 'Unable to retrieve your current location. Please try again.';
+        resolve({ ok: false, error: msg });
+      },
+      { enableHighAccuracy: false, timeout: 15000, maximumAge: 30000 }
+    );
+  });
+}
