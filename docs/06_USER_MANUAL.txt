@@ -1,0 +1,35 @@
+USER MANUAL (short)
+
+LOG IN
+Open http://localhost:3000, type your email and password. Workers can use "Worker sign-up"; an
+administrator must activate the account before the first login. Use the menu at the top right to change
+your password or log out. The Alerts button shows your notifications.
+
+WORKER
+Dashboard: shows the time, your next shift and a large Clock in / Clock out button. You may tick "Share my
+location" (optional). Wage not yet paid, hours worked and recent payments are shown below.
+My jobs & shifts: your assignments, rates and upcoming shifts.
+My attendance: your history. If a time is wrong or you forgot to clock out, press Request correction, enter
+the correct times and a reason. Your supervisor decides.
+My wages: each approved shift with hours, overtime and pay. Press "How?" to see the calculation.
+Payments & payslips: payment history and PDF payslips.
+My QR badge: show it to a supervisor to be scanned.
+
+SUPERVISOR
+Jobs: create jobs. Assignments: assign a worker with an hourly or daily rate. Shifts: create shifts for one day
+or a range of dates. Attendance: approve, reject (with reason) or ask for a correction. "Approve all
+completed" approves every completed record. Approval calculates the wage automatically.
+Corrections: decide correction requests. QR scan station: scan worker badges to clock them in and out.
+Reports: attendance, wage and overtime reports with CSV download. Supervisors see only their own jobs.
+
+FINANCE
+Approved wages: wages not yet in a payroll. Payroll: Create payroll for a date range, review the items,
+Approve payroll, then Record payment for each worker or Pay all. Payslips are created automatically.
+Payments and Payslips: records and PDF downloads. Reports: wage and payroll reports.
+
+ADMINISTRATOR
+Users: create users, activate or deactivate accounts, change roles, reset passwords.
+Wage & system rules: normal hours per day, overtime multiplier, grace minutes, optional location check, SMS.
+Attendance and Corrections: oversight and decisions for corrections requested by supervisors.
+Audit log: read-only record of important actions. Security & automation: repeated failed logins, clock-ins
+outside the worksite, and a button to run the automatic checks immediately.

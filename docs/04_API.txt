@@ -1,0 +1,63 @@
+REST API REFERENCE   (base path /api, JSON, send  Authorization: Bearer <token>  except login/register)
+Roles: W worker, S supervisor, F finance, A administrator
+
+AUTHENTICATION
+POST /auth/register            public   worker self-registration (account pending)
+POST /auth/login               public   returns token and user. 5 failed tries lock the account for 15 minutes
+POST /auth/logout              any      revokes the token
+GET  /auth/me                  any      current user
+POST /auth/change-password     any
+
+USERS AND PROFILES
+GET  /users                    A        filters: role, status, q
+POST /users                    A        create user (active)
+PUT  /users/:id                A        edit name, email, phone
+PATCH /users/:id/status        A        active / inactive / pending
+PUT  /users/:id/role           A        change role (audited)
+POST /users/:id/reset-password A
+GET  /profile, PUT /profile    any      own profile
+GET  /workers                  S F A    active workers
+GET  /workers/me/badge         W        own QR badge
+GET  /workers/:id/badge        S A      worker QR badge
+
+JOBS, ASSIGNMENTS, SHIFTS
+GET  /jobs                     any (scoped)     POST /jobs  S A        PUT /jobs/:id  S A (owner)
+GET  /assignments              any (scoped)     POST /assignments S A  PUT /assignments/:id S A
+GET  /shifts                   any (scoped)     POST /shifts S A (single or date range)   DELETE /shifts/:id S A
+
+ATTENDANCE
+GET  /attendance               any (scoped)     filters: from, to, approval, status, worker_id, job_id
+GET  /attendance/today         W
+POST /attendance/clock-in      W        optional lat, lng
+POST /attendance/clock-out     W
+POST /attendance/scan          S A      body { code } from a worker QR badge (clocks in or out)
+PUT  /attendance/:id/approve   S A      also calculates the wage automatically
+PUT  /attendance/:id/reject    S A      body { note }
+PUT  /attendance/:id/request-correction  S A  body { note }
+GET  /corrections              any (scoped)
+POST /corrections              W S      body { attendance_id, proposed_clock_in, proposed_clock_out, reason }
+PUT  /corrections/:id/decision S A      body { decision: approve|reject, note }
+
+WAGES, PAYROLL, PAYMENTS, PAYSLIPS
+GET  /wages                    any (scoped)     filters: from, to, worker_id, unassigned=1
+GET  /payroll                  F A              GET /payroll/:id  F A
+POST /payroll                  F A              body { name, period_type, start_date, end_date }
+POST /payroll/:id/approve      F A              DELETE /payroll/:id  F A (draft only)
+GET  /payments                 W (own) F A
+POST /payments                 F                body { payroll_item_id, method, reference, payment_date }
+POST /payments/bulk            F                body { period_id, method, reference_prefix, payment_date }
+GET  /payslips                 W (own) F A      GET /payslips/:id   W (own) F A
+GET  /payslips/:id/download    W (own) F A      PDF
+
+NOTIFICATIONS, RULES, AUDIT, DASHBOARD, REPORTS
+GET  /notifications            any              PUT /notifications/read-all, PUT /notifications/:id/read
+GET  /rules                    S F A            PUT /rules/:key   A
+GET  /audit                    A (read only)    GET /audit/actions  A     GET /audit/suspicious  A
+POST /admin/run-automation     A
+GET  /dashboard                any (role-specific)
+GET  /reports/attendance, /reports/wages, /reports/overtime   S F A   add ?format=csv for download
+GET  /reports/payroll/:id      F A
+
+ERRORS
+JSON { error: "message" } with status 400 (invalid input), 401 (not logged in), 403 (role not allowed),
+404 (not found), 409 (conflict, e.g. already approved), 429 (too many attempts), 500 (server error).

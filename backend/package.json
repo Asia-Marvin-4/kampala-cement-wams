@@ -1,0 +1,35 @@
+{
+  "name": "kampala-cement-wage-attendance-system",
+  "version": "1.1.0",
+  "description": "Digital Wage and Attendance Management System - academic project, case study Kampala Cement",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "setup-db": "node scripts/setup-db.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@fontsource/roboto": "^5.3.0",
+    "bcryptjs": "^3.0.3",
+    "bootstrap": "^5.3.8",
+    "bootstrap-icons": "^1.13.2",
+    "chart.js": "^4.6.1",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.6",
+    "express": "^5.2.1",
+    "express-rate-limit": "^8.7.1",
+    "express-validator": "^7.3.2",
+    "helmet": "^8.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "jsqr": "^1.4.0",
+    "mysql2": "^3.24.5",
+    "node-cron": "^4.6.0",
+    "pdfkit": "^0.20.2",
+    "qrcode": "^1.5.4"
+  }
+}

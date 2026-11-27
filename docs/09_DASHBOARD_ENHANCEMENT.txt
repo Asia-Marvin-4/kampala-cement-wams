@@ -1,0 +1,193 @@
+DASHBOARD ENHANCEMENT FOR VERSION 1  (charts, graphs, KPIs, filters, tables)
+
+This document describes what was added to Version 1, where every number comes from, how it was tested,
+and what Version 1 cannot show. Nothing that worked before was removed or changed in behaviour.
+
+--------------------------------------------------------------
+1. SUMMARY
+--------------------------------------------------------------
+- Each of the four roles (Administrator, Supervisor, Finance Officer, Casual Worker) now has an interactive,
+  data-driven dashboard: KPI cards, doughnut charts, bar charts, line charts and progress bars.
+- Every figure is calculated on the server from the real database tables, for the logged-in user's role only.
+- New design: navy #1C3052, green #28A745, light grey #F4F6F9, white; menu icons; date-range, interval and job
+  filters; loading, empty and error states; responsive layout (tested at 375 px wide).
+- All long tables everywhere in the system now have search, column sorting, page size, paging and CSV export.
+- The login page has a generic industrial illustration (drawn in SVG, not a company logo).
+- NO database change. NO migration. NO existing route, account, permission or calculation was modified.
+
+--------------------------------------------------------------
+2. AUDIT OF THE EXISTING PROJECT (done before changing anything)
+--------------------------------------------------------------
+Technologies: Node.js + Express back end, MySQL/MariaDB database (mysql2), plain HTML/JavaScript front end with
+Bootstrap 5 and the Roboto font served locally. No front-end framework.
+Roles: worker, supervisor, finance, admin (4 roles). There are no departments, HR role or department heads in Version 1.
+Existing dashboards: four, each a row of number cards plus one table (served by GET /api/dashboard). No charts existed.
+Existing data that charts can use: users, attendance, wage_calculations, payroll_periods, payroll_items, payments,
+jobs, assignments, shifts, attendance_corrections, audit_logs.
+Not available in Version 1 (so NOT shown, and listed on screen under "Metrics not available in Version 1"):
+  - Anything by department or department filter (no departments exist). Jobs are used as the grouping instead.
+  - Completed and pending tasks (no task records exist). Job completion is shown instead.
+  - Failed payments (only successful payments are recorded).
+  - HR dashboard and department-head dashboard (those roles do not exist in Version 1).
+Backup of every file that was modified: docs/backup_original_files/ (original copies, same folder layout).
+The original zip is also unchanged on your side.
+
+--------------------------------------------------------------
+3. DASHBOARD PLAN: WHICH CHARTS BELONG TO WHICH ROLE
+--------------------------------------------------------------
+ADMINISTRATOR (endpoint /api/analytics/admin)
+  KPI cards: total users, workers (active), waiting for activation, clocked in now, timesheets waiting, active
+    assignments and jobs, absent (period), overtime hours (period), approved wage records, total wages (period),
+    outstanding wages, staff accounts.
+  Doughnut: users by role, account status, attendance status, timesheet approval status, job status, payroll
+    payment status (UGX).
+  Bar: active workers per job, workers per supervisor, wages by job (UGX), payments by method (UGX).
+  Line: new worker registrations, attendance and absences, wages, payments, overtime hours, system actions logged.
+  Progress: timesheet approval, payroll processing (paid), job completion.
+  Table: recent system activity (from the audit log).
+
+SUPERVISOR (endpoint /api/analytics/supervisor) - ONLY jobs the supervisor created
+  KPI cards: my workers, clocked in now, timesheets to review, pending corrections, active assignments, late,
+    absent, missed clock-outs, approved wage records, wages (period).
+  Doughnut: attendance status, timesheet approval, (assignment status in the data).
+  Bar: attendance exceptions, approved hours per worker, active assignments per job, wages by job.
+  Line: attendance and absences, hours worked, timesheets approved.
+  Progress: timesheet approval, job completion.
+  Table: timesheets awaiting review with the existing Approve / Reject / Ask correction buttons.
+  Filters: date range, interval, Job (own jobs only).
+
+FINANCE OFFICER (endpoint /api/analytics/finance)
+  KPI cards: approved wages (period), not in a payroll yet, unpaid payroll lines, total outstanding, payments
+    recorded (period), timesheets awaiting approval (labelled "not wages yet"), draft payrolls, overtime hours.
+  Doughnut: where the approved wages are (payroll stage), payroll line status, payments by method.
+  Bar: wage expenditure by job, recent payrolls (total and paid).
+  Line: approved wages over time, payments recorded over time, overtime.
+  Progress: payroll processing (paid). Table: recent payments.
+  A notice states that approved wages are NOT payments.
+
+CASUAL WORKER (endpoint /api/analytics/worker) - ONLY the worker's own records
+  The original clock-in screen is kept exactly as it was; the analytics appear below it.
+  KPI cards: today's status, active assignments, approved hours, wages earned, wages not yet paid, payments received.
+  Doughnut: my attendance status, my timesheet approval, my wages paid / not yet paid.
+  Line: my hours, my wages, my payments. Progress: my timesheets approved.
+  Tables: current assignments, recent attendance.
+
+--------------------------------------------------------------
+4. WHERE EACH NUMBER COMES FROM (tables and calculations)
+--------------------------------------------------------------
+General rules used by every endpoint
+  - Period filter: from / to (default last 30 days, maximum 366 days). View by: day, week (Monday start) or month.
+    Time series fill empty days with zero so the line is continuous.
+  - Dates: attendance and wages use work_date; payments use payment_date; registrations use users.created_at;
+    activity uses audit_logs.created_at.
+  - Wages are NEVER recalculated. All wage figures are SUM(wage_calculations.total_pay), the amounts the wage
+    engine already stored when a supervisor approved attendance.
+  - No double counting: wage_calculations has one row per attendance record; every join used is one-to-one.
+  - Percentages are shown only when the total is above zero; otherwise the screen says "Not enough data yet".
+  - Money is shown as UGX with no decimals. Hours may show two decimals.
+Key definitions
+  Timesheet approval status = approval_status of attendance records that are Completed or Missed Clock-out
+    (the records a supervisor can review). "Approved" / total = the progress bar.
+  Attendance status = attendance_status of every attendance record in the period.
+  Approved wages (period) = SUM(wage_calculations.total_pay) for work_date in the period.
+  Outstanding wages = payroll lines not Paid (SUM payroll_items.total_pay) + approved wages not in any payroll
+    (wage_calculations with payroll_item_id empty). All time.
+  Wage pipeline (finance) = every approved wage of the period placed in exactly ONE stage: Not in a payroll yet,
+    In a draft payroll, In an approved payroll (unpaid), Paid. The four stages always add up to the approved total.
+  Payments recorded (period) = SUM(payments.amount) for payment_date in the period (the only money counted as paid).
+  Payroll processing progress = paid payroll lines / all payroll lines of payrolls overlapping the period (UGX).
+  Job completion = jobs with status completed / all jobs.
+  Workers per supervisor = distinct workers on active assignments of jobs the supervisor created.
+Role scoping (enforced on the server, not only on screen)
+  - Each endpoint accepts only its own role (other roles get 403, no login gets 401).
+  - Supervisor queries are always restricted to jobs.created_by = the logged-in supervisor. Asking for another
+    supervisor's job_id gives 403.
+  - Worker queries are always restricted to the logged-in worker's id.
+  - The browser never talks to the database. All queries are parameterised.
+Demonstration data: if the setup loaded demo data, every dashboard shows a notice "Demonstration data is loaded".
+No sample numbers are ever invented by the screens.
+
+--------------------------------------------------------------
+5. INTERACTIONS
+--------------------------------------------------------------
+- Hover a chart for exact values (and percentages on doughnuts). Click a legend entry to hide or show a series.
+- Quick range buttons (7, 30, 90 days, this month), From / To dates, View by Day / Week / Month, Job filter
+  (supervisor), and Reset filters. The filters are kept in the address (#/dashboard?from=...&to=...).
+- Click a slice or bar to open the matching, already-authorised screen:
+    attendance status or approval status -> Attendance screen filtered by status/approval and the same dates;
+    users by role or status -> Users screen filtered; payroll or payment charts -> Payroll / Payments / Wages screens.
+- "CSV" on every chart downloads the numbers behind it (only what the user can already see).
+- Long tables: search box, click a column heading to sort, rows per page, Previous / Next, CSV of the filtered rows.
+- Empty results show "No records match the selected filters". Loading shows grey placeholder blocks. A failed load
+  shows a red message with "Try again".
+
+--------------------------------------------------------------
+6. FILES ADDED OR CHANGED
+--------------------------------------------------------------
+ADDED
+  backend/src/routes/analytics.js ........ the four role-scoped analytics endpoints (read-only)
+  backend/tests/analytics.test.js ........ 10 new tests for those endpoints
+  frontend/js/charts.js .................. reusable chart, KPI, progress, filter and state components
+  frontend/js/dashboards.js .............. the four role dashboards
+  frontend/js/tables.js .................. search / sort / paging / CSV for long tables
+  docs/09_DASHBOARD_ENHANCEMENT.txt ...... this document
+  docs/backup_original_files/ ............ originals of the files changed below
+CHANGED (look and wiring only)
+  backend/src/app.js ..................... registers /api/analytics and serves the two libraries locally
+  backend/package.json ................... adds chart.js and bootstrap-icons; version 1.1.0
+  frontend/css/style.css ................. design tokens (navy, green, grey, white) and component styles
+  frontend/app.html ...................... loads icons, Chart.js and the three new scripts
+  frontend/index.html .................... login page layout and illustration
+  frontend/js/boot.js .................... menu icons, chart clean-up, table tools after each screen
+  frontend/js/views-*.js, core.js ........ one colour value changed from #1f3a5f to #1C3052 (no logic changed)
+LIBRARIES (installed in backend/node_modules, served locally, work without internet)
+  chart.js 4 (the only charting library) and bootstrap-icons (icons).
+
+--------------------------------------------------------------
+7. TESTS
+--------------------------------------------------------------
+Run:  cd backend  then  npm test        (44 tests)
+  - The 34 original Version 1 tests (wage engine, full workflow, performance): all pass on the enhanced code.
+    This is the proof that attendance, wage calculation, payroll, payments, permissions and reports are unchanged.
+  - 10 new tests (tests/analytics.test.js), real database and real HTTP requests:
+      1  chart libraries and scripts are served locally
+      2  each endpoint is limited to its own role; no login = refused
+      3  bad dates, reversed dates, over-long ranges, bad intervals and injection text are refused
+      4  administrator: pie charts add up to the whole; cards, line chart and bar chart show the same wage total as
+         the database; outstanding wages equal the database calculation; progress bars match the pie
+      5  day, week and month views keep identical totals; weeks start on Monday; months start on the 1st
+      6  empty periods give zeros and empty lists with no errors
+      7  supervisor sees only own jobs; a second supervisor's data never appears; job filter works; foreign job refused
+      8  finance: the four wage stages add up to the approved total; approved wages are not counted as paid;
+         payments, methods, payroll lines and progress match the database after a real payroll and payment
+      9  worker: only own figures; no other person's name appears; today's status follows clock-in and clock-out
+      10 calling analytics changes no record
+Browser test (real Chromium, not part of npm test), done on the final code:
+  - All four roles open the correct dashboard with KPI cards and charts, no error boxes, no browser console errors,
+    no failed network requests. With the demo data, charts drawn / chart slots: Administrator 13 of 16, Supervisor 9 of 9,
+    Finance 3 of 7, Worker 5 of 6. The rest correctly show "No records match the selected filters" because the demo
+    data has no payments yet (record a payment and they fill in).
+  - Quick range, interval and reset filters change the address and redraw the charts.
+  - Clicking a doughnut slice opens the Attendance screen with matching filters.
+  - Chart CSV download works. Table search and sorting work on the audit log (18 rows searched to 17).
+  - The worker clock-in screen is kept and clocking in works. The supervisor approval table is kept.
+  - Every other menu screen of all four roles still opens without error.
+  - Phone width (375 px): the page does not scroll sideways.
+
+--------------------------------------------------------------
+8. HOW TO USE IT
+--------------------------------------------------------------
+  Existing installation: copy the frontend, backend/src, backend/tests, backend/package.json and docs folders over
+  your project (keep your backend/.env), then inside backend run:   npm install     and restart the system.
+  No database change is needed. You may also simply extract the supplied zip as a new folder.
+  Log in as any role; the dashboard is the first menu item.
+
+--------------------------------------------------------------
+9. LIMITS (honest notes)
+--------------------------------------------------------------
+- Version 1 has no departments, tasks or failed-payment status, so those charts do not exist (see section 2).
+- Charts count whole records for the chosen period; they are not live-streaming (use Reset filters or press F5 to refresh).
+- Very large databases: every endpoint runs aggregated SQL and returned in milliseconds on the 1,000-shift test
+  data set; real-world speed depends on your computer. Add indexes only if you see slowness.
+- The illustration on the login page is generic artwork. No company logo or brand asset was invented or used.
+- Chart data can only be as good as the data entered: if supervisors do not approve timesheets, wage charts stay empty.

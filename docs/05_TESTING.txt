@@ -1,0 +1,74 @@
+TESTING   (run:  cd backend  then  npm test)
+
+AUTOMATED TEST RESULT (author's test environment, MariaDB 10.11, Node 22):  34 tests, 34 passed, 0 failed.
+
+A. WAGE ENGINE (14 tests, no database; tests/wageEngine.test.js). Known expected results:
+  1  Hourly 8 h x UGX 5,000 = 40,000
+  2  Hourly 10 h = 8 normal + 2 overtime at 1.5x -> 40,000 + 15,000 = 55,000
+  3  Hourly part hours 6.5 h x 4,000 = 26,000
+  4  Different rate and multiplier (9 h, 6,000, x2) = 60,000
+  5  Different normal-hours rule (6 h day) -> 45,000
+  6  Daily full day 30,000 = 30,000
+  7  Daily 5 days x 30,000 = 150,000
+  8  Daily with 4 hours or more earns the full day rate
+  9  Daily under the minimum hours paid proportionally (2 h of 8 on 40,000 = 10,000)
+  10 Daily overtime uses daily rate / normal hours (10 h on 40,000 = 55,000)
+  11 Rounding to the nearest whole shilling (1,875 and 1,650 cases)
+  12 Zero hours = zero pay
+  13 Invalid values refused (negative, over 24 h, wrong rate type, text, multiplier below 1)
+  14 Payroll total equals the sum of its shifts
+  Result: 100 percent of these defined test cases pass. This shows the formulas behave as specified. It is
+  not a claim of 100 percent real-world accuracy.
+
+B. END-TO-END WORKFLOW (17 tests, tests/api.test.js). Real database, real HTTP requests:
+  1  Wrong password, unknown user, missing token refused
+  2  Admin creates users; worker self-registers; cannot log in until activated; weak password refused
+  3  Role restrictions (worker/supervisor/finance blocked from admin or finance functions)
+  4  Supervisor creates job, assigns worker, duplicate assignment refused, creates shift, past shift refused
+  5  Clock in; duplicate clock-in refused; clock-out; clock-out without clock-in refused
+  6  Worker cannot approve own attendance or see another worker's records
+  7  Correction request; worker cannot decide it; supervisor approves; original kept in audit trail
+  8  Supervisor approves; wage calculated automatically (10 h x 5,000, 1.5x overtime = UGX 55,000)
+  9  Rejection with reason; rejection without reason refused
+  10 Finance creates payroll; supervisor cannot; payment blocked before approval; payroll approved;
+     supervisor cannot pay; payment recorded; duplicate payment refused; payroll closes
+  11 Worker views/downloads own payslip as a real PDF; other worker refused; notifications created
+  12 QR badge scan; forged code refused
+  13 Automation marks a past shift absent once, not repeatedly
+  14 Admin changes the overtime rule; invalid values refused
+  15 Reports (CSV) and dashboards show correct figures
+  16 Audit log contains all important actions; UPDATE and DELETE on audit logs are refused by the database
+  17 Logout revokes token; account locks after 5 failed logins; passwords stored as bcrypt hashes;
+     SQL injection text rejected
+
+C. PERFORMANCE (3 tests, tests/performance.test.js). Data: 200 workers, 1,000 approved shifts. Target: about 2 s.
+  Measured in the author's environment (your laptop will differ; run it and report your own numbers):
+    Create payroll (200 workers, 1,000 shifts)   317 ms
+    Approve payroll                               16 ms
+    Open payroll detail                           14 ms
+    List wages (500 rows)                         30 ms
+    Finance dashboard                             12 ms
+    Payroll CSV report                             9 ms
+    Record one payment (average of 10)            12 ms
+
+D. BROWSER CHECK (done once with an automated Chromium browser, not part of npm test)
+  Logged in as each of the four roles and opened every screen; completed clock in, clock out, approval,
+  payroll creation, approval, pay all and PDF payslip download through the web pages. No page errors.
+  The camera part of the QR scan station cannot be tested without a real camera: test it yourself.
+
+E. TESTS YOU MUST DO YOURSELF (not done here)
+  1  QR scan with a real camera and a printed or on-screen badge.
+  2  Optional location check on a real phone: set worksite_lat, worksite_lng and worksite_radius_m in
+     Wage & system rules, then clock in from inside and outside the area.
+  3  Phone/tablet screen layout.
+  4  SMS with a real provider account (set SMS_PROVIDER and keys in backend/.env and sms_enabled=true).
+  5  Usability evaluation (SUS) with real participants.
+
+F. HOW TO RUN THE SUS EVALUATION (do not invent results)
+  Participants: choose a small purposive sample (for example 5 to 10): supervisors, payroll staff and
+  workers, with their consent (use the consent form in your proposal).
+  Procedure: give each participant the same tasks (clock in, approve attendance, view a payslip), then give
+  the 10-statement SUS questionnaire (1 = strongly disagree ... 5 = strongly agree).
+  Scoring: for odd-numbered statements, score = answer - 1. For even-numbered statements, score = 5 - answer.
+  Add the 10 scores and multiply by 2.5 to get a score from 0 to 100. Average across participants.
+  Targets in your proposal: at least 68 (benchmark). Report the real result, even if lower.

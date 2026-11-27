@@ -1,0 +1,47 @@
+SECURITY CONTROLS AND DEPLOYMENT NOTES
+
+SECURITY CONTROLS IMPLEMENTED
+- Passwords hashed with bcrypt (bcryptjs, cost 12). Never stored in plain text.
+- Password rules: at least 8 characters with uppercase, lowercase and a number.
+- JWT login tokens (8 hours), unique id per token; logout revokes the token in the database.
+- Role-based access control on every API route, and data scoping (a worker sees only their own records, a
+  supervisor only their own jobs).
+- Input validation (express-validator) and parameterised SQL (no string-built queries).
+- Rate limiting on the API and on login; account lock for 15 minutes after 5 failed logins.
+- Security headers (helmet) with a strict content-security policy; no inline scripts.
+- Secrets in backend/.env (not in source code). .env.example has no real secrets. .gitignore excludes .env.
+- Audit log of important actions, protected from change by database triggers.
+- Wage and payroll steps run in database transactions. Approved attendance in a payroll cannot be changed.
+- Workers cannot approve their own attendance, change wages, or mark themselves paid. Supervisors cannot
+  record payments. Finance cannot edit attendance.
+- Signed QR badge codes (a made-up badge code is refused).
+
+LIMITATIONS (do not claim the system is completely secure)
+- The login token is kept in the browser's localStorage; a cross-site-scripting flaw would expose it.
+  Output is escaped, but this has not had a professional security review.
+- No two-factor authentication, no email password reset (an administrator resets passwords).
+- The session is not tied to a device. Rate limiting is per IP address in memory (resets on restart).
+- No automated database backups are included (see below).
+- SMS and location features were not tested against real services.
+- Penetration testing has not been done.
+
+LOCAL RUN: see README.txt.
+
+DEPLOYMENT CHECKLIST (not done in this package; do only after local testing passes)
+1  Server: a Linux VPS or a university server with Node.js 18+ and MySQL 8.
+2  Copy the project, run npm install --omit=dev inside backend.
+3  Create a MySQL user with a strong password limited to the kc_wams database. Do not use root.
+4  Create backend/.env on the server: NODE_ENV=production, a long random JWT_SECRET (the server refuses to
+   start in production without it), DB_* values, PORT.
+5  Run: npm run setup-db -- --no-demo   then change the administrator password immediately.
+6  Run the app with a process manager (for example pm2) so it restarts after a crash or reboot.
+7  Put a reverse proxy (nginx or Caddy) in front with HTTPS (free certificate from Let's Encrypt) and a
+   domain or sub-domain. Camera scanning needs HTTPS when not on localhost.
+8  Error logging: keep the process manager's logs; review them regularly.
+9  Backups: schedule a daily dump, for example  mysqldump -u user -p kc_wams > backup-DATE.sql  and store it
+   on another machine. Test a restore.
+10 Re-run the test suite against a staging database before each update.
+
+DATABASE CHANGES
+This version creates tables with schema.sql (CREATE TABLE IF NOT EXISTS). For later changes, write
+ALTER TABLE scripts and keep them with a version number in the database folder.

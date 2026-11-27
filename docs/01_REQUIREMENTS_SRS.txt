@@ -1,0 +1,67 @@
+SOFTWARE REQUIREMENTS SPECIFICATION (SHORT FORM)
+Digital Wage and Attendance Management System - case study: Kampala Cement
+
+1. PURPOSE
+Replace manual attendance registers and hand-calculated wages with a web system that records attendance,
+calculates wages automatically, manages payroll and payment records, produces payslips, and keeps an audit
+trail. This is an academic prototype. It is NOT claimed to be in use at Kampala Cement.
+
+2. EXISTING SITUATION (to be described from your own findings)
+Attendance is recorded manually and wages are calculated from those records. Describe the real details you
+observed or were told. Do not add facts you have not verified.
+
+3. PROPOSED SYSTEM
+A role-based web application: Worker, Supervisor, Finance officer, System administrator.
+
+4. FUNCTIONAL REQUIREMENTS
+FR1  Registration and login. Workers may self-register (account stays pending until an administrator
+     activates it). Administrators create supervisor, finance and administrator accounts.
+FR2  Role-based access control. Every screen and every API route is limited to the allowed roles.
+FR3  Profiles: workers (skills, address, emergency contact), staff (section, position).
+FR4  Jobs: supervisors create and edit jobs/tasks.
+FR5  Assignments: supervisors assign workers to a job with an agreed rate (hourly or daily).
+FR6  Shifts: supervisors create single shifts or a range of dates; weekends can be skipped.
+FR7  Clock in and clock out by the worker (button) or by QR badge scanned by a supervisor. The system
+     records date, time, shift, assignment, status and optional location.
+FR8  Supervisor approval: approve, reject (with reason), or ask for a correction.
+FR9  Corrections: worker (or supervisor) requests a correction; an authorised person decides; the original
+     values stay in the audit trail. Requests by a supervisor are decided by an administrator.
+FR10 Automatic wage calculation when attendance is approved: hourly, daily and overtime, using rules
+     stored in the database that an administrator can change.
+FR11 Wage transparency: every wage shows hours, normal hours, overtime hours, rate, basic pay, overtime pay,
+     total pay and payment status, and the worker can see how it was calculated.
+FR12 Payroll: finance groups approved wages into a payroll period (daily, weekly, biweekly, monthly),
+     reviews it, approves it.
+FR13 Payments: finance records payment method, reference and date. Only finance can mark wages as paid.
+FR14 Payslips: generated automatically when a payment is recorded; downloadable as PDF.
+FR15 Notifications: in-system notifications for clock-in/out, approval, rejection, wage calculation, payment
+     and payslip. Optional SMS. The core system works if SMS is unavailable.
+FR16 Audit trail of important actions, read-only, with user, action, entity, time, IP, previous and new values.
+FR17 Dashboards for each role. Reports (attendance, wages, overtime, payroll) with CSV download.
+FR18 Automation: scheduled checks mark absent shifts, flag missed clock-outs, and remind finance of unpaid
+     wages, with no manual action.
+FR19 Administrator tools: user management, activation, role changes, password reset, wage and overtime rules,
+     audit log, suspicious-activity view.
+
+5. NON-FUNCTIONAL REQUIREMENTS
+NFR1 Security: hashed passwords (bcrypt), token login (JWT) with logout revocation, validation, protection
+     against SQL injection, rate limiting, account lock after repeated failed logins.
+NFR2 Performance: normal payroll updates respond within about 2 seconds (measured in docs/05_TESTING.txt).
+NFR3 Usability: simple, responsive, mobile-friendly. Target: SUS score of at least 68 (stretch goal 80).
+     Not yet measured: needs real participants.
+NFR4 Accuracy: wage engine matches defined test cases with known expected results (100 percent of defined
+     test cases). This is NOT a claim of 100 percent real-world accuracy.
+NFR5 Reliability: all-or-nothing database transactions for approval, payroll and payments.
+NFR6 Traceability: every wage traces back to an approved attendance record.
+NFR7 Maintainability: layered code, rules in the database, automated tests.
+
+6. SCOPE
+In scope: everything in section 4.
+Future enhancements (not built): biometric attendance, native mobile app, mobile-money payment integration,
+job marketplace, worker ratings, advanced analytics, statutory deductions (NSSF, PAYE), overnight shifts.
+
+7. ASSUMPTIONS AND LIMITS
+- Shifts cannot cross midnight in this version.
+- Times are stored in Kampala time (UTC+3).
+- Deductions and taxes are not calculated: pay shown is gross pay.
+- One attendance record per shift.

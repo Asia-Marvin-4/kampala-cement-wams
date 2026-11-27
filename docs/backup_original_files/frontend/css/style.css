@@ -1,0 +1,28 @@
+:root { --kc-blue: #1f3a5f; --kc-accent: #c8102e; --kc-bg: #f3f5f8; }
+body { font-family: 'Roboto', system-ui, sans-serif; background: var(--kc-bg); color: #1d2733; }
+.navbar-kc { background: var(--kc-blue); }
+.navbar-kc .navbar-brand { font-weight: 700; letter-spacing: .2px; }
+.brand-sub { font-size: .72rem; opacity: .75; font-weight: 400; display: block; line-height: 1; }
+.side-nav .nav-link { color: #33475f; border-radius: .5rem; padding: .55rem .85rem; white-space: nowrap; font-weight: 500; }
+.side-nav .nav-link:hover { background: #e4e9f0; }
+.side-nav .nav-link.active { background: var(--kc-blue); color: #fff; }
+@media (max-width: 991.98px) { .side-nav { flex-wrap: nowrap; overflow-x: auto; padding-bottom: .4rem; } }
+.card { border: 0; box-shadow: 0 1px 3px rgba(20,40,70,.1); border-radius: .75rem; }
+.card-header { background: #fff; border-bottom: 1px solid #eef1f5; font-weight: 500; border-radius: .75rem .75rem 0 0 !important; }
+.stat-card .stat-value { font-size: 1.7rem; font-weight: 700; color: var(--kc-blue); line-height: 1.1; }
+.stat-card .stat-label { font-size: .8rem; color: #6a7a8c; text-transform: uppercase; letter-spacing: .4px; }
+.clock-card { background: linear-gradient(135deg, #1f3a5f, #2f5b92); color: #fff; }
+.clock-time { font-size: 2.6rem; font-weight: 700; letter-spacing: 1px; }
+.btn-clock { font-size: 1.25rem; padding: .9rem 2rem; border-radius: 3rem; font-weight: 700; }
+.table thead th { font-size: .78rem; text-transform: uppercase; letter-spacing: .3px; color: #5b6b7d; white-space: nowrap; }
+.table td { vertical-align: middle; }
+.badge { font-weight: 500; }
+.badge-late { background: #fff0d6; color: #8a5300; }
+.qr-box img { max-width: 260px; width: 100%; }
+#scanVideo { width: 100%; max-width: 420px; border-radius: .75rem; background: #000; }
+.page-title { font-weight: 700; color: var(--kc-blue); }
+.login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #1f3a5f, #2f5b92); padding: 1rem; }
+.login-card { max-width: 440px; width: 100%; }
+.notif-item.unread { background: #eef4ff; }
+.toast-container { z-index: 2000; }
+@media print { .navbar, .side-nav, .no-print { display: none !important; } }

@@ -1,0 +1,46 @@
+DATABASE DESIGN (database/schema.sql)
+
+ENTITIES, KEYS AND RELATIONSHIPS
+users               PK id. UNIQUE email. role (worker, supervisor, finance, admin), status (pending, active, inactive).
+worker_profiles     PK id. FK user_id -> users (1:1). UNIQUE worker_code (e.g. KCW0004).
+employer_profiles   PK id. FK user_id -> users (1:1). Section and position of staff.
+jobs                PK id. FK created_by -> users (supervisor). status (active, completed, cancelled).
+assignments         PK id. FK job_id -> jobs, worker_id -> users, assigned_by -> users. rate_type, rate.
+                    UNIQUE (job_id, worker_id). A job has many assignments; a worker has many assignments.
+shifts              PK id. FK assignment_id -> assignments, created_by -> users. UNIQUE (assignment_id, date, start).
+attendance          PK id. FK worker_id, assignment_id, shift_id (UNIQUE: one record per shift), approved_by.
+                    attendance_status, approval_status, is_late, location_flag, capture_method.
+attendance_corrections PK id. FK attendance_id, requested_by, reviewed_by. Keeps original and proposed times.
+wage_rules          PK rule_key. Business rules (overtime multiplier, normal hours...).
+wage_calculations   PK id. FK attendance_id (UNIQUE, 1:1), worker_id, assignment_id, payroll_item_id.
+                    Stores rate, hours, normal and overtime hours, multiplier, basic, overtime and total pay.
+payroll_periods     PK id. FK created_by, approved_by. status (Draft, Approved, Closed).
+payroll_items       PK id. FK period_id, worker_id. UNIQUE (period_id, worker_id). One row per worker per payroll.
+payments            PK id. FK payroll_item_id (UNIQUE, 1:1), recorded_by. method, reference, payment_date.
+payslips            PK id. FK payroll_item_id (UNIQUE, 1:1), worker_id. UNIQUE payslip_no.
+notifications       PK id. FK user_id. dedupe_key prevents duplicate automatic alerts. sms_status.
+audit_logs          PK id. user_id, action, entity, entity_id, previous_value, new_value, ip_address, created_at.
+                    Triggers block UPDATE and DELETE.
+revoked_tokens      PK jti. Logged-out login tokens.
+
+CARDINALITY SUMMARY
+  users 1 - * jobs (as creator)      jobs 1 - * assignments      users 1 - * assignments (as worker)
+  assignments 1 - * shifts           shifts 1 - 0..1 attendance   attendance 1 - 0..1 wage_calculations
+  attendance 1 - * corrections       payroll_periods 1 - * payroll_items   payroll_items 1 - * wage_calculations
+  payroll_items 1 - 0..1 payments    payroll_items 1 - 0..1 payslips
+
+INDEXES
+  users(role), users(status), jobs(status), assignments(worker_id), shifts(shift_date),
+  attendance(worker_id, work_date), attendance(approval_status), corrections(status),
+  wage_calculations(worker_id, work_date), notifications(user_id, is_read), notifications(dedupe_key),
+  audit_logs(action), audit_logs(user_id), audit_logs(created_at).
+
+CONSTRAINTS
+  Foreign keys with InnoDB; UNIQUE keys prevent duplicates (one attendance per shift, one payment per
+  payroll item, one assignment per worker per job); ENUM columns limit statuses; NOT NULL on required
+  fields.
+
+NORMALISATION
+  Third normal form. Worker names and rates are not repeated in attendance. wage_calculations deliberately
+  copies the rate, hours and multiplier used at calculation time, so a historical wage never changes when a
+  rate or rule changes (a controlled, documented denormalisation for auditability).

@@ -1,0 +1,17 @@
+CONSISTENCY WITH YOUR RESEARCH PROPOSAL (update the proposal or the report so they agree)
+
+1  Roles: the system has FOUR roles (worker, supervisor, finance, administrator). Your proposal text says
+   three (worker, employer/supervisor, administrator). Add the finance role.
+2  Registration number: the project brief said S25B13/075, the proposal says S25B13/074. Use the correct one.
+3  QR clock-in: built (worker QR badge scanned by a supervisor), plus a normal Clock in button.
+4  Location check: built as optional (needs worksite coordinates in the rules). Flags only; does not block.
+5  Notifications: in-system always; SMS built but off by default and not tested with a real provider.
+6  Targets: wage accuracy 100 percent on DEFINED test cases (the proposal says at least 99 percent: still
+   satisfied). Usability: proposal minimum SUS 68; the brief's stretch goal is 80. Measure it for real.
+7  Automation (your supervisor's requirement) is implemented: automatic wage calculation on approval,
+   automatic payslip on payment, scheduled absent/missed-clock-out checks, payment reminders, automatic
+   notifications and audit records.
+8  Wage rules: hourly, daily, overtime, all configurable by the administrator.
+9  Not built: biometrics, mobile app, mobile-money payment integration, marketplace, ratings, advanced
+   analytics, statutory deductions, overnight shifts.
+10 Describe the existing situation only from what you have verified at Kampala Cement.

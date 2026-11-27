@@ -1,0 +1,50 @@
+SYSTEM ARCHITECTURE
+
+PRESENTATION LAYER (frontend/)
+  HTML5, CSS3, JavaScript, Bootstrap 5, Roboto font. One login page and one application page. The
+  application page builds the menu and screens for the logged-in role. Bootstrap, Roboto and the QR reader
+  are served from the project itself, so the system works without internet.
+
+APPLICATION LAYER (backend/src/app.js, routes/)
+  Node.js + Express.js REST API under /api. Security headers (helmet), JSON body limit, rate limiting,
+  input validation (express-validator), JWT authentication, role authorization middleware, central error
+  handler.
+
+BUSINESS LOGIC LAYER (backend/src/services/)
+  attendanceService   clock in/out, QR scan, approve/reject, corrections
+  wageEngine          pure wage formulas (no database), fully unit-tested
+  rules               business rules stored in the database (overtime, normal hours, grace periods...)
+  payrollService      payroll periods, items, payments, payslips
+  payslipPdf          PDF payslip (PDFKit)
+  notificationService in-system notifications, optional SMS (never blocks the main action)
+  scheduler           automatic checks (node-cron, every 10 minutes)
+  badge               signed QR badge codes
+
+DATA LAYER
+  MySQL / MariaDB, 17 tables (see 03_DATABASE.txt). Parameterised queries only. Transactions for
+  approval, payroll creation, payment.
+
+EXTERNAL SERVICES
+  SMS provider (optional, Twilio supported), PDF generation (PDFKit), QR codes (qrcode library).
+
+MAIN FLOW
+  Registration -> Login -> Job -> Assignment (rate) -> Shift -> Clock in -> Clock out -> Supervisor approval
+  -> Automatic wage calculation -> Payroll period -> Payroll approval -> Payment recording -> Payslip
+  -> Notification -> Audit trail -> Reports
+
+AUTOMATION (no manual trigger)
+  - Wage calculated automatically at the moment attendance is approved.
+  - Payslip generated automatically when a payment is recorded.
+  - Every 10 minutes: shifts with no clock-in are marked Absent; clock-ins with no clock-out are flagged
+    Missed Clock-out; finance is reminded of unpaid approved payroll once per day.
+  - Notifications created automatically at each step.
+  - Audit records written automatically.
+
+KEY DESIGN DECISIONS
+  - Rules (overtime multiplier, normal hours, grace minutes) live in the wage_rules table, so they can be
+    changed without changing code.
+  - A wage_calculations row stores the rate and rules used at the time, so old wages never change when
+    rules change.
+  - Historical attendance is never silently edited: corrections create a request, a decision and an
+    audit record that keeps the original times.
+  - Audit logs are protected by database triggers that refuse UPDATE and DELETE.

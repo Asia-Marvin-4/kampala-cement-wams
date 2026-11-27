@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Digital Wage &amp; Attendance System - Login</title>
+  <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/vendor/roboto/400.css">
+  <link rel="stylesheet" href="/vendor/roboto/500.css">
+  <link rel="stylesheet" href="/vendor/roboto/700.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="login-wrap">
+  <div class="card login-card p-4">
+    <div class="text-center mb-3">
+      <h4 class="page-title mb-0">Digital Wage &amp; Attendance</h4>
+      <div class="text-muted small">Case study: Kampala Cement &middot; Academic prototype</div>
+    </div>
+    <ul class="nav nav-pills nav-fill mb-3" id="authTabs">
+      <li class="nav-item"><button class="nav-link active" data-tab="login" type="button">Log in</button></li>
+      <li class="nav-item"><button class="nav-link" data-tab="register" type="button">Worker sign-up</button></li>
+    </ul>
+    <div id="msg"></div>
+    <form id="loginForm" novalidate>
+      <div class="mb-3"><label class="form-label" for="lemail">Email</label><input class="form-control" id="lemail" type="email" autocomplete="username" required></div>
+      <div class="mb-3"><label class="form-label" for="lpass">Password</label><input class="form-control" id="lpass" type="password" autocomplete="current-password" required></div>
+      <button class="btn btn-primary w-100" type="submit" style="background:#1f3a5f;border-color:#1f3a5f">Log in</button>
+    </form>
+    <form id="registerForm" class="d-none" novalidate>
+      <div class="mb-2"><label class="form-label" for="rname">Full name</label><input class="form-control" id="rname" required></div>
+      <div class="mb-2"><label class="form-label" for="remail">Email</label><input class="form-control" id="remail" type="email" required></div>
+      <div class="mb-2"><label class="form-label" for="rphone">Phone (optional)</label><input class="form-control" id="rphone" placeholder="07XXXXXXXX"></div>
+      <div class="mb-2"><label class="form-label" for="rpass">Password</label><input class="form-control" id="rpass" type="password" autocomplete="new-password" required>
+        <div class="form-text">At least 8 characters, with uppercase, lowercase and a number.</div></div>
+      <button class="btn btn-primary w-100" type="submit" style="background:#1f3a5f;border-color:#1f3a5f">Create worker account</button>
+      <div class="form-text mt-2">An administrator must activate your account before you can log in.</div>
+    </form>
+  </div>
+</div>
+<script src="/js/login.js"></script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Digital Wage &amp; Attendance System</title>
+  <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/vendor/roboto/400.css">
+  <link rel="stylesheet" href="/vendor/roboto/500.css">
+  <link rel="stylesheet" href="/vendor/roboto/700.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<nav class="navbar navbar-kc navbar-dark px-3">
+  <a class="navbar-brand" href="#/dashboard">Wage &amp; Attendance<span class="brand-sub" id="brandCompany">Kampala Cement (case study)</span></a>
+  <div class="d-flex align-items-center gap-2">
+    <div class="dropdown">
+      <button class="btn btn-outline-light btn-sm position-relative" id="bellBtn" data-bs-toggle="dropdown" data-bs-auto-close="outside" type="button" aria-label="Notifications">
+        Alerts <span class="badge bg-danger d-none" id="bellCount">0</span>
+      </button>
+      <div class="dropdown-menu dropdown-menu-end p-0" style="width:340px;max-width:92vw">
+        <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom"><strong>Notifications</strong><button class="btn btn-link btn-sm p-0" id="readAll" type="button">Mark all read</button></div>
+        <div id="bellList" style="max-height:360px;overflow:auto"></div>
+      </div>
+    </div>
+    <div class="dropdown">
+      <button class="btn btn-light btn-sm dropdown-toggle" data-bs-toggle="dropdown" type="button"><span id="userName"></span> <span class="badge bg-secondary" id="userRole"></span></button>
+      <ul class="dropdown-menu dropdown-menu-end">
+        <li><a class="dropdown-item" href="#/profile">My profile</a></li>
+        <li><button class="dropdown-item" id="changePw" type="button">Change password</button></li>
+        <li><hr class="dropdown-divider"></li>
+        <li><button class="dropdown-item" id="logoutBtn" type="button">Log out</button></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+<div class="container-fluid">
+  <div class="row">
+    <aside class="col-lg-2 py-3"><nav class="nav nav-pills flex-lg-column side-nav" id="sideNav"></nav></aside>
+    <main class="col-lg-10 py-3 px-lg-4"><div id="view"></div></main>
+  </div>
+</div>
+<div class="toast-container position-fixed bottom-0 end-0 p-3" id="toasts"></div>
+<script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="/vendor/jsqr/jsQR.js"></script>
+<script src="/js/core.js"></script>
+<script src="/js/views-common.js"></script>
+<script src="/js/views-worker.js"></script>
+<script src="/js/views-supervisor.js"></script>
+<script src="/js/views-finance.js"></script>
+<script src="/js/views-admin.js"></script>
+<script src="/js/boot.js"></script>
+</body>
+</html>
