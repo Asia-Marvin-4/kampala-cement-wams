@@ -7,8 +7,7 @@ const env = require('./config/env');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
-app.set('trust proxy', false);
-
+app.set('trust proxy', 1);
 app.use(helmet({
   contentSecurityPolicy: {
     useDefaults: true,
