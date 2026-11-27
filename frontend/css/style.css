@@ -67,16 +67,16 @@ a { color: var(--kc-navy); } a:hover { color: var(--kc-green-dark); }
 .section-title { font-size: .85rem; text-transform: uppercase; letter-spacing: .6px; color: var(--kc-muted); font-weight: 700; margin: 1.4rem 0 .6rem; display: flex; align-items: center; gap: .5rem; }
 .section-title::after { content: ''; flex: 1; height: 1px; background: var(--kc-border); }
 
-.kpi { background: var(--kc-white); border-radius: var(--kc-radius); box-shadow: var(--kc-shadow); padding: .9rem 1rem; height: 100%; display: flex; gap: .8rem; align-items: center; border-left: 4px solid var(--kc-navy); text-decoration: none; color: inherit; transition: transform .12s ease, box-shadow .12s ease; }
+.kpi { background: var(--kc-white); border-radius: var(--kc-radius); box-shadow: var(--kc-shadow); padding: .9rem 1rem; height: 100%; display: flex; gap: .8rem; align-items: center; text-decoration: none; color: inherit; transition: transform .12s ease, box-shadow .12s ease; }
 a.kpi:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(28, 48, 82, .18); color: inherit; }
 .kpi .ico { width: 2.6rem; height: 2.6rem; border-radius: .7rem; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; background: var(--kc-navy-soft); color: var(--kc-navy); flex: none; }
 .kpi .val { font-size: 1.45rem; font-weight: 700; color: var(--kc-navy); line-height: 1.1; word-break: break-word; }
 .kpi .lab { font-size: .74rem; color: var(--kc-muted); text-transform: uppercase; letter-spacing: .35px; }
 .kpi .sub { font-size: .75rem; color: var(--kc-muted); }
-.kpi.good { border-left-color: var(--kc-green); } .kpi.good .ico { background: var(--kc-green-soft); color: var(--kc-green-dark); }
-.kpi.warn { border-left-color: var(--kc-warn); } .kpi.warn .ico { background: var(--kc-warn-soft); color: var(--kc-warn); }
-.kpi.bad { border-left-color: var(--kc-bad); } .kpi.bad .ico { background: var(--kc-bad-soft); color: var(--kc-bad); }
-.kpi.info { border-left-color: var(--kc-info); } .kpi.info .ico { background: var(--kc-info-soft); color: var(--kc-info); }
+.kpi.good .ico { background: var(--kc-green-soft); color: var(--kc-green-dark); }
+.kpi.warn .ico { background: var(--kc-warn-soft); color: var(--kc-warn); }
+.kpi.bad .ico { background: var(--kc-bad-soft); color: var(--kc-bad); }
+.kpi.info .ico { background: var(--kc-info-soft); color: var(--kc-info); }
 
 .chart-card { background: var(--kc-white); border-radius: var(--kc-radius); box-shadow: var(--kc-shadow); padding: .9rem 1rem 1rem; height: 100%; display: flex; flex-direction: column; }
 .chart-card .ct { display: flex; justify-content: space-between; align-items: flex-start; gap: .5rem; margin-bottom: .5rem; }
