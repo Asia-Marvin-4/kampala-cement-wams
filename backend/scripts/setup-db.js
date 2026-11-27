@@ -15,7 +15,16 @@ const T = require('../src/utils/time');
 async function setupDatabase({ demo = true, reset = false, silent = false } = {}) {
   const log = (...a) => { if (!silent) console.log(...a); };
   if (!/^[A-Za-z0-9_]+$/.test(env.DB_NAME)) throw new Error('DB_NAME may only contain letters, numbers and underscores.');
-  const conn = await mysql.createConnection({ host: env.DB_HOST, port: env.DB_PORT, user: env.DB_USER, password: env.DB_PASSWORD, dateStrings: true, decimalNumbers: true });
+  const isLocal = env.DB_HOST === 'localhost' || env.DB_HOST === '127.0.0.1';
+  const conn = await mysql.createConnection({
+    host: env.DB_HOST,
+    port: env.DB_PORT,
+    user: env.DB_USER,
+    password: env.DB_PASSWORD,
+    ssl: isLocal ? undefined : { rejectUnauthorized: false },
+    dateStrings: true,
+    decimalNumbers: true,
+  });
   try {
     await conn.query("SET time_zone = '+03:00'");
     if (reset) { await conn.query(`DROP DATABASE IF EXISTS \`${env.DB_NAME}\``); log(`Database ${env.DB_NAME} deleted.`); }
