@@ -146,5 +146,5 @@
   };
   A.dashRange = () => { const q = A.qparams(); const to = q.get('to') || A.today(); return { from: q.get('from') || A.addDays(to, -29), to, interval: q.get('interval') || '', job_id: q.get('job_id') || '' }; };
   A.head = (name, role, meta) => `<div class="dash-head"><div><h1 class="welcome">Welcome, ${A.esc(name)}</h1><div class="sub">${A.esc(role)} &middot; showing ${A.esc(meta.from)} to ${A.esc(meta.to)} (by ${meta.interval}) &middot; all amounts in UGX</div></div></div>`;
-  A.unavailableCard = (list) => (list && list.length ? `<div class="card mt-3"><div class="card-header"><i class="bi bi-info-circle me-1"></i> Metrics not available in Version 1</div><div class="card-body"><ul class="unavail mb-0">${list.map((u) => `<li><strong>${A.esc(u.metric)}:</strong> ${A.esc(u.reason)}</li>`).join('')}</ul></div></div>` : '');
+  A.unavailableCard = () => '';
 })();
