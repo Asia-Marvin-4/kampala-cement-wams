@@ -4,13 +4,6 @@ App.nav.worker = [
   { id: 'wages', label: 'My wages' }, { id: 'payments', label: 'Payments & payslips' }, { id: 'badge', label: 'My QR badge' }, { id: 'notifications', label: 'Notifications' },
 ];
 
-function getLocation() {
-  return new Promise((resolve) => {
-    if (!navigator.geolocation) return resolve({});
-    navigator.geolocation.getCurrentPosition((p) => resolve({ lat: p.coords.latitude, lng: p.coords.longitude }), () => resolve({}), { timeout: 6000, maximumAge: 60000 });
-  });
-}
-
 App.views['worker.dashboard'] = async (box) => {
   const [dash, today] = await Promise.all([App.get('/dashboard'), App.get('/attendance/today')]);
   const open = today.clocked_in;
@@ -26,7 +19,6 @@ App.views['worker.dashboard'] = async (box) => {
     <div class="card clock-card mb-3"><div class="card-body text-center py-4">
       <div class="small opacity-75">${today.today} (Kampala time)</div><div class="clock-time" id="clockNow">${today.now.slice(11, 19)}</div>
       <div class="my-3">${clockBlock}</div>
-      <div class="form-check d-inline-block text-start small"><input class="form-check-input" type="checkbox" id="shareLoc"><label class="form-check-label" for="shareLoc">Share my location with this clock-in (optional)</label></div>
     </div></div>
     <div class="row g-3 mb-3">${App.stat('Wage not yet paid', App.money(dash.current_wage), 'approved attendance')}${App.stat('Hours (last 7 days)', App.num(dash.hours_last_7_days), 'approved')}
       ${App.stat('Active jobs', dash.assignments.length)}${App.stat('Unread alerts', dash.unread)}</div>
@@ -42,10 +34,9 @@ App.views['worker.dashboard'] = async (box) => {
     if (e && open) { const [h, m] = [+p.hour, +p.minute]; const [ih, im] = [+open.clock_in.slice(11, 13), +open.clock_in.slice(14, 16)]; let mins = h * 60 + m - (ih * 60 + im); if (mins < 0) mins += 1440; e.textContent = `${Math.floor(mins / 60)} h ${mins % 60} min`; }
   };
   tick(); App._timer = setInterval(tick, 1000);
-  const where = async () => (box.querySelector('#shareLoc').checked ? getLocation() : {});
   App.on(box, {
-    in: async () => { const r = await App.post('/attendance/clock-in', await where()); App.toast(`Clocked in at ${r.clock_in.slice(11, 16)}${r.is_late ? ' (late)' : ''}.`); App.refresh(); },
-    out: async () => { const r = await App.post('/attendance/clock-out', await where()); App.toast(`Clocked out. Hours worked: ${r.total_hours}.`); App.refresh(); },
+    in: async () => { const r = await App.post('/attendance/clock-in', {}); App.toast(`Clocked in at ${r.clock_in.slice(11, 16)}${r.is_late ? ' (late)' : ''}.`); App.refresh(); },
+    out: async () => { const r = await App.post('/attendance/clock-out', {}); App.toast(`Clocked out. Hours worked: ${r.total_hours}.`); App.refresh(); },
     slip: async (d) => App.download(`/payslips/${d.id}/download`, `payslip-${d.id}.pdf`),
   });
 };
