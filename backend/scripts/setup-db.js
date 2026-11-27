@@ -1,7 +1,7 @@
-// Creates the database, all tables, default wage rules, audit-log protection and (optionally) clearly labelled demo data.
+// Creates the database, all tables, default wage rules, audit-log protection and (optionally) initial sample data.
 // Usage (inside the backend folder):
-//   npm run setup-db                 -> create everything + demo data
-//   npm run setup-db -- --no-demo    -> create everything, no demo data
+//   npm run setup-db                 -> create everything + initial sample data
+//   npm run setup-db -- --no-demo    -> create everything, no initial sample data
 //   npm run setup-db -- --reset      -> DELETE the database first, then create everything again
 const fs = require('fs');
 const path = require('path');
@@ -56,22 +56,22 @@ async function setupDatabase({ demo = true, reset = false, silent = false } = {}
         log('Created the first administrator: admin@wams.test / Admin@12345  (change this password after logging in)');
         return id;
       }
-    } else log('Users already exist: demo data skipped.');
+    } else log('Users already exist: initial sample data skipped.');
   } finally { await conn.end(); }
 }
 
-// ---------- TEST / DEMO DATA (clearly labelled: not real Kampala Cement data) ----------
+// ---------- INITIAL SAMPLE DATA (for testing and presentation) ----------
 async function seedDemo(conn, log) {
   const mk = (full_name, email, role, phone) => createUser(conn, { full_name, email, phone, password: { admin: 'Admin@12345', supervisor: 'Super@12345', finance: 'Finance@12345', worker: 'Worker@12345' }[role], role, status: 'active' });
-  const admin = await mk('Demo Administrator', 'admin@wams.test', 'admin', null);
-  const sup = await mk('Demo Supervisor', 'supervisor@wams.test', 'supervisor', null);
-  await mk('Demo Finance Officer', 'finance@wams.test', 'finance', null);
-  const w1 = await mk('Demo Worker One', 'worker1@wams.test', 'worker', '0700000001');
-  const w2 = await mk('Demo Worker Two', 'worker2@wams.test', 'worker', '0700000002');
-  const w3 = await mk('Demo Worker Three', 'worker3@wams.test', 'worker', '0700000003');
+  const admin = await mk('System Administrator', 'admin@wams.test', 'admin', null);
+  const sup = await mk('Shift Supervisor', 'supervisor@wams.test', 'supervisor', null);
+  await mk('Finance Officer', 'finance@wams.test', 'finance', null);
+  const w1 = await mk('Worker One', 'worker1@wams.test', 'worker', '0700000001');
+  const w2 = await mk('Worker Two', 'worker2@wams.test', 'worker', '0700000002');
+  const w3 = await mk('Worker Three', 'worker3@wams.test', 'worker', '0700000003');
 
   const today = T.todayStr();
-  const [job] = await conn.query('INSERT INTO jobs (title, description, location, start_date, created_by) VALUES (?,?,?,?,?)', ['Bag Loading (Demo Job)', 'Test/Demo data: loading bagged product onto trucks', 'Demo loading bay', T.addDays(today, -10), sup]);
+  const [job] = await conn.query('INSERT INTO jobs (title, description, location, start_date, created_by) VALUES (?,?,?,?,?)', ['Bag Loading', 'Loading bagged cement onto dispatch trucks', 'Loading Bay A', T.addDays(today, -10), sup]);
   const asg = {};
   for (const [w, type, rate] of [[w1, 'hourly', 5000], [w2, 'hourly', 5000], [w3, 'daily', 40000]]) {
     const [a] = await conn.query('INSERT INTO assignments (job_id, worker_id, rate_type, rate, assigned_by) VALUES (?,?,?,?,?)', [job.insertId, w, type, rate, sup]);
@@ -101,8 +101,8 @@ async function seedDemo(conn, log) {
   for (const d of [today, T.addDays(today, 1)]) for (const w of [w1, w2, w3]) {
     await conn.query('INSERT INTO shifts (assignment_id, shift_date, start_time, end_time, created_by) VALUES (?,?,?,?,?)', [asg[w].id, d, '06:00:00', '23:00:00', sup]);
   }
-  await conn.query("INSERT INTO audit_logs (user_id, action, entity, new_value) VALUES (?, 'DEMO_DATA_LOADED', 'system', ?)", [admin, JSON.stringify({ note: 'Test/Demo data only' })]);
-  log('\nDemo data loaded (TEST/DEMO DATA, not real company data). Demo logins:');
+  await conn.query("INSERT INTO audit_logs (user_id, action, entity, new_value) VALUES (?, 'SAMPLE_DATA_LOADED', 'system', ?)", [admin, JSON.stringify({ note: 'Initial sample seed data' })]);
+  log('\nInitial sample data loaded. Default logins:');
   log('  Administrator : admin@wams.test       / Admin@12345');
   log('  Supervisor    : supervisor@wams.test  / Super@12345');
   log('  Finance       : finance@wams.test     / Finance@12345');
