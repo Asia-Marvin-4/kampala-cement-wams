@@ -10,10 +10,10 @@ App.views['worker.dashboard'] = async (box) => {
   const free = today.shifts.filter((s) => !s.attendance_id);
   const clockBlock = open
     ? `<div class="mb-2">You clocked in at <strong>${App.t5(open.clock_in.slice(11))}</strong>. Time worked so far: <strong id="elapsed">-</strong></div>
-       <button class="btn btn-danger btn-clock" data-act="out">Clock out</button>`
+       <div class="small opacity-75">Please scan your QR badge at a QR station to clock out.</div>`
     : free.length
       ? `<div class="mb-2">Next shift: <strong>${App.esc(free[0].job_title)}</strong>, ${App.t5(free[0].start_time)} to ${App.t5(free[0].end_time)}</div>
-         <button class="btn btn-success btn-clock" data-act="in">Clock in</button>`
+         <div class="small opacity-75">Scan your QR badge at a designated QR station to clock in.</div>`
       : `<div class="mb-1">${today.shifts.length ? 'Your shift(s) for today are already recorded.' : 'You have no shift scheduled today.'}</div><div class="small opacity-75">Ask your supervisor if you think this is wrong.</div>`;
   box.innerHTML = App.title(`Welcome, ${App.user.full_name.split(' ')[0]}`) + `
     <div class="card clock-card mb-3"><div class="card-body text-center py-4">
@@ -35,8 +35,6 @@ App.views['worker.dashboard'] = async (box) => {
   };
   tick(); App._timer = setInterval(tick, 1000);
   App.on(box, {
-    in: async () => { const r = await App.post('/attendance/clock-in', {}); App.toast(`Clocked in at ${r.clock_in.slice(11, 16)}${r.is_late ? ' (late)' : ''}.`); App.refresh(); },
-    out: async () => { const r = await App.post('/attendance/clock-out', {}); App.toast(`Clocked out. Hours worked: ${r.total_hours}.`); App.refresh(); },
     slip: async (d) => App.download(`/payslips/${d.id}/download`, `payslip-${d.id}.pdf`),
   });
 };
