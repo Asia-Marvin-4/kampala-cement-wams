@@ -198,6 +198,11 @@ a:hover {
   letter-spacing: .4px;
 }
 
+.table {
+  border-collapse: separate;
+  border-spacing: 0 6px;
+  width: 100%;
+}
 .table thead th {
   font-size: .76rem;
   text-transform: uppercase;
@@ -206,14 +211,17 @@ a:hover {
   white-space: nowrap;
   background: #F8FAFC;
   border-bottom-width: 1px;
+  padding: .75rem 1rem;
 }
 .table td {
   vertical-align: middle;
+  padding: .8rem 1rem;
+  line-height: 1.45;
+  background: var(--kc-white);
 }
-.table-hover tbody tr:hover {
+.table-hover tbody tr:hover td {
   background-color: #FFF9F5;
 }
-
 .page-title {
   font-weight: 700;
   color: var(--kc-navy);
